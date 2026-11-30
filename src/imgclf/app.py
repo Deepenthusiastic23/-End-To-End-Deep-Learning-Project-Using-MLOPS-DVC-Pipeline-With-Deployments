@@ -1,6 +1,7 @@
 import io
 import os
 from contextlib import asynccontextmanager
+from typing import Annotated
 
 import torch
 from fastapi import FastAPI, File, HTTPException, UploadFile
@@ -37,7 +38,7 @@ def health():
 
 
 @app.post("/predict")
-async def predict(file: UploadFile = File(...)):
+async def predict(file: Annotated[UploadFile, File()]):
     try:
         img = Image.open(io.BytesIO(await file.read())).convert("RGB")
     except UnidentifiedImageError:

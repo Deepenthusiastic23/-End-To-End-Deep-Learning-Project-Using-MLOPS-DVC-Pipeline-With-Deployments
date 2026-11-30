@@ -1,5 +1,5 @@
 """Model definition + preprocessing shared by training, evaluation and serving."""
-import torch.nn as nn
+from torch import nn
 from torchvision import models, transforms
 
 MEAN = [0.485, 0.456, 0.406]
