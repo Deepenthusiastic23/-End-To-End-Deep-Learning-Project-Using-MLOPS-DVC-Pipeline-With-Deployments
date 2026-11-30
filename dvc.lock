@@ -1,0 +1,122 @@
+schema: '2.0'
+stages:
+  data_ingestion:
+    cmd: python -m imgclf.pipeline.stage_01_data_ingestion
+    deps:
+    - path: config/config.yaml
+      hash: md5
+      md5: 8c5da1a9cd76ee5313bbc8fafed53f5e
+      size: 607
+    - path: src/imgclf/components/data_ingestion.py
+      hash: md5
+      md5: 027f5b055219271c01f24c2e77931b50
+      size: 824
+    - path: src/imgclf/pipeline/stage_01_data_ingestion.py
+      hash: md5
+      md5: a3e43de2dc46d2069e621f4015f9d1a8
+      size: 233
+    outs:
+    - path: artifacts/data_ingestion/hymenoptera_data
+      hash: md5
+      md5: 5541a96fc6b9ced1bfc39f068d9e8a4f.dir
+      size: 47385924
+      nfiles: 398
+  prepare_base_model:
+    cmd: python -m imgclf.pipeline.stage_02_prepare_base_model
+    deps:
+    - path: config/config.yaml
+      hash: md5
+      md5: 8c5da1a9cd76ee5313bbc8fafed53f5e
+      size: 607
+    - path: src/imgclf/components/prepare_base_model.py
+      hash: md5
+      md5: f255dddd213bdc6a03bd066479c38fb4
+      size: 637
+    - path: src/imgclf/model.py
+      hash: md5
+      md5: bdcd21fe65d0412266539af5dd36c7b9
+      size: 1090
+    - path: src/imgclf/pipeline/stage_02_prepare_base_model.py
+      hash: md5
+      md5: 7f6025d6dfe78143a76401f2e6105298
+      size: 213
+    params:
+      params.yaml:
+        FREEZE_BACKBONE: true
+        NUM_CLASSES: 2
+    outs:
+    - path: artifacts/prepare_base_model/base_model.pt
+      hash: md5
+      md5: 88b88f93b85feb6c493eeb29db5406b9
+      size: 44788043
+  training:
+    cmd: python -m imgclf.pipeline.stage_03_training
+    deps:
+    - path: artifacts/data_ingestion/hymenoptera_data
+      hash: md5
+      md5: 5541a96fc6b9ced1bfc39f068d9e8a4f.dir
+      size: 47385924
+      nfiles: 398
+    - path: artifacts/prepare_base_model/base_model.pt
+      hash: md5
+      md5: 88b88f93b85feb6c493eeb29db5406b9
+      size: 44788043
+    - path: src/imgclf/components/training.py
+      hash: md5
+      md5: 3bed7b0d6b5bf7b2dc703d6220c670ef
+      size: 3801
+    - path: src/imgclf/model.py
+      hash: md5
+      md5: bdcd21fe65d0412266539af5dd36c7b9
+      size: 1090
+    - path: src/imgclf/pipeline/stage_03_training.py
+      hash: md5
+      md5: df643a3e9dce4f6627039b777a947208
+      size: 175
+    params:
+      params.yaml:
+        BATCH_SIZE: 32
+        EPOCHS: 5
+        FREEZE_BACKBONE: true
+        IMAGE_SIZE: 224
+        LEARNING_RATE: 0.001
+        NUM_CLASSES: 2
+        SEED: 42
+    outs:
+    - path: artifacts/training/classes.json
+      hash: md5
+      md5: a0dad22ee5c6bcf205076d8dc20c34c9
+      size: 50
+    - path: artifacts/training/model.pt
+      hash: md5
+      md5: ff4d8c61076623679e196e9c30ef58bd
+      size: 44780939
+  evaluation:
+    cmd: python -m imgclf.pipeline.stage_04_evaluation
+    deps:
+    - path: artifacts/data_ingestion/hymenoptera_data
+      hash: md5
+      md5: 5541a96fc6b9ced1bfc39f068d9e8a4f.dir
+      size: 47385924
+      nfiles: 398
+    - path: artifacts/training/classes.json
+      hash: md5
+      md5: a0dad22ee5c6bcf205076d8dc20c34c9
+      size: 50
+    - path: artifacts/training/model.pt
+      hash: md5
+      md5: ff4d8c61076623679e196e9c30ef58bd
+      size: 44780939
+    - path: src/imgclf/components/evaluation.py
+      hash: md5
+      md5: f9ddb47d3ff465362adb814a11229c79
+      size: 1580
+    - path: src/imgclf/pipeline/stage_04_evaluation.py
+      hash: md5
+      md5: 374c8c0d53c4e2e6cac907a7583b8da8
+      size: 183
+    outs:
+    - path: scores.json
+      hash: md5
+      md5: 3e6b5125f0d81ef566f1ea753435f22d
+      size: 49

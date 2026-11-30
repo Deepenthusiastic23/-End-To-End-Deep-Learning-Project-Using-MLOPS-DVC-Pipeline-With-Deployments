@@ -6,3 +6,4 @@ mlruns/
 .ruff_cache/
 *.egg-info/
 .env
+mlflow.db
