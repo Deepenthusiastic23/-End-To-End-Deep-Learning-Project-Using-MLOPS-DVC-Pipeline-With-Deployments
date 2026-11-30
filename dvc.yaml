@@ -1,0 +1,54 @@
+stages:
+  data_ingestion:
+    cmd: python -m imgclf.pipeline.stage_01_data_ingestion
+    deps:
+      - src/imgclf/pipeline/stage_01_data_ingestion.py
+      - src/imgclf/components/data_ingestion.py
+      - config/config.yaml
+    outs:
+      - artifacts/data_ingestion/hymenoptera_data
+
+  prepare_base_model:
+    cmd: python -m imgclf.pipeline.stage_02_prepare_base_model
+    deps:
+      - src/imgclf/pipeline/stage_02_prepare_base_model.py
+      - src/imgclf/components/prepare_base_model.py
+      - src/imgclf/model.py
+      - config/config.yaml
+    params:
+      - NUM_CLASSES
+      - FREEZE_BACKBONE
+    outs:
+      - artifacts/prepare_base_model/base_model.pt
+
+  training:
+    cmd: python -m imgclf.pipeline.stage_03_training
+    deps:
+      - src/imgclf/pipeline/stage_03_training.py
+      - src/imgclf/components/training.py
+      - src/imgclf/model.py
+      - artifacts/data_ingestion/hymenoptera_data
+      - artifacts/prepare_base_model/base_model.pt
+    params:
+      - SEED
+      - IMAGE_SIZE
+      - BATCH_SIZE
+      - EPOCHS
+      - LEARNING_RATE
+      - NUM_CLASSES
+      - FREEZE_BACKBONE
+    outs:
+      - artifacts/training/model.pt
+      - artifacts/training/classes.json
+
+  evaluation:
+    cmd: python -m imgclf.pipeline.stage_04_evaluation
+    deps:
+      - src/imgclf/pipeline/stage_04_evaluation.py
+      - src/imgclf/components/evaluation.py
+      - artifacts/data_ingestion/hymenoptera_data
+      - artifacts/training/model.pt
+      - artifacts/training/classes.json
+    metrics:
+      - scores.json:
+          cache: false

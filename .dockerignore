@@ -1,0 +1,9 @@
+.git
+.dvc/cache
+.github
+mlruns
+tests
+artifacts/data_ingestion
+artifacts/prepare_base_model
+__pycache__
+.venv
