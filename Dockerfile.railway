@@ -1,0 +1,16 @@
+FROM python:3.11-slim
+
+ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+WORKDIR /app
+
+COPY requirements-serve.txt .
+RUN pip install -r requirements-serve.txt
+
+COPY setup.py params.yaml ./
+COPY src ./src
+RUN pip install --no-deps .
+
+COPY model ./model
+ENV MODEL_PATH=model/model.pt CLASSES_PATH=model/classes.json
+
+CMD ["sh", "-c", "uvicorn imgclf.app:app --host 0.0.0.0 --port ${PORT:-8080}"]
